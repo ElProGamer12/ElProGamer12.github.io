@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHAWARMA NIGHT SURVEILLANCE</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#050b12;
+    color:white;
+    font-family:Segoe UI, sans-serif;
+}
+
+header{
+    text-align:center;
+    padding:25px;
+    background:#081523;
+    border-bottom:3px solid #00d9ff;
+    box-shadow:0 0 20px #00d9ff;
+}
+
+header h1{
+    color:#00d9ff;
+    font-size:40px;
+    letter-spacing:3px;
+}
+
+header p{
+    margin-top:10px;
+    color:#8ddfff;
+}
+
+.contenedor{
+    width:95%;
+    margin:auto;
+    margin-top:20px;
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(350px,1fr));
+
+    gap:20px;
+}
+
+.panel{
+    background:#101c2b;
+
+    border:2px solid #00d9ff;
+
+    border-radius:15px;
+
+    padding:20px;
+
+    box-shadow:
+    0 0 15px rgba(0,217,255,.4);
+
+    transition:.3s;
+}
+
+.panel:hover{
+    transform:translateY(-5px);
+
+    box-shadow:
+    0 0 25px rgba(0,217,255,.8);
+}
+
+.panel h2{
+    color:#00d9ff;
+    margin-bottom:15px;
+}
+
+.panel h3{
+    margin-top:15px;
+    color:#00d9ff;
+}
+
+input,
+select{
+    width:100%;
+
+    padding:12px;
+
+    margin-top:10px;
+
+    border:none;
+
+    border-radius:8px;
+
+    background:#18283d;
+
+    color:white;
+}
+
+input:focus,
+select:focus{
+    outline:none;
+
+    box-shadow:
+    0 0 10px #00d9ff;
+}
+
+button{
+    width:100%;
+
+    margin-top:15px;
+
+    padding:12px;
+
+    border:none;
+
+    border-radius:8px;
+
+    background:#00d9ff;
+
+    color:black;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+button:hover{
+    background:#00ffff;
+
+    transform:scale(1.03);
+}
+
+table{
+    width:100%;
+
+    border-collapse:collapse;
+
+    margin-top:15px;
+}
+
+th{
+    background:#00d9ff;
+
+    color:black;
+
+    padding:10px;
+}
+
+td{
+    padding:10px;
+
+    border:1px solid #2e4b69;
+
+    text-align:center;
+}
+
+tr:nth-child(even){
+    background:#152335;
+}
+
+#mensaje{
+    margin-top:10px;
+
+    font-weight:bold;
+
+    color:#00ff99;
+}
+
+#rolActivo{
+    margin-top:10px;
+
+    color:#ffff66;
+
+    font-weight:bold;
+}
+
+ol{
+    margin-left:20px;
+    margin-top:10px;
+}
+
+ul{
+    margin-left:20px;
+    margin-top:10px;
+}
+
+li{
+    margin-bottom:5px;
+}
+
+a{
+    display:inline-block;
+
+    margin-top:15px;
+
+    color:#00d9ff;
+
+    text-decoration:none;
+
+    font-weight:bold;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+
+/* CAMARAS FALSAS */
+
+body::before{
+    content:"";
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:
+    repeating-linear-gradient(
+    transparent 0px,
+    transparent 2px,
+    rgba(255,255,255,.03) 3px);
+
+    pointer-events:none;
+}
+
+/* ALERTA */
+
+.alerta{
+    color:red;
+    font-weight:bold;
+    text-shadow:0 0 10px red;
+}
+
+/* ANOMALIA */
+
+.anomalia{
+    background:#4d0000;
+    color:#ff6666;
+    font-weight:bold;
+}
+
+/* PANEL CAMARAS */
+
+.camara{
+    height:180px;
+
+    border:2px solid #00d9ff;
+
+    border-radius:10px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:25px;
+
+    color:#00d9ff;
+
+    background:#08111a;
+}
+.camaras{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+}
+
+.camara{
+background:#111;
+padding:15px;
+border:2px solid cyan;
+border-radius:10px;
+}
+
+@keyframes parpadeo{
+
+0%{
+opacity:1;
+}
+
+50%{
+opacity:0.2;
+}
+
+100%{
+opacity:1;
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>📹 SHAWARMA NIGHT SURVEILLANCE</h1>
+    <p>Centro de Vigilancia y Control de Anomalías</p>
+</header>
+
+<div class="contenedor">
+
+    <!-- PANEL USUARIO -->
+
+    <div class="panel">
+        <h2>👤 Rol de Usuario</h2>
+
+        <select id="rol">
+            <option>Empleado</option>
+            <option>Supervisor</option>
+            <option>Administrador</option>
+        </select>
+
+        <button onclick="cambiarRol()">
+            Aplicar Rol
+        </button>
+
+        <p id="rolActivo">
+            Sesión no iniciada
+        </p>
+    </div>
+
+    <!-- REGISTRO -->
+
+    <div class="panel">
+
+        <h2>📝 Registrar Cliente</h2>
+
+        <input
+            type="text"
+            id="cliente"
+            placeholder="Nombre del Cliente">
+
+        <input
+            type="text"
+            id="pedido"
+            placeholder="Pedido">
+
+        <select id="anomalia">
+            <option>No</option>
+            <option>Sí</option>
+        </select>
+
+        <button onclick="guardarRegistro()">
+            Guardar
+        </button>
+
+        <p id="mensaje"></p>
+
+    </div>
+
+    <!-- BUSCADOR -->
+
+    <div class="panel">
+
+        <h2>🔎 Buscar Registro</h2>
+
+        <input
+            type="text"
+            id="buscar"
+            placeholder="Buscar cliente..."
+            onkeyup="mostrarRegistros()">
+
+    </div>
+
+    <!-- TABLA -->
+
+    <div class="panel">
+
+        <h2>📋 Registros Guardados</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Cliente</th>
+                    <th>Pedido</th>
+                    <th>Anomalía</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="tablaRegistros">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- REGLAS -->
+
+    <div class="panel">
+
+        <h2>⚠️ Reglas de Supervivencia</h2>
+
+        <ol>
+
+            <li>Verificar pedidos.</li>
+
+            <li>No alimentar anomalías.</li>
+
+            <li>Usar cámaras constantemente.</li>
+
+            <li>Reportar actividad sospechosa.</li>
+
+            <li>Seguir el protocolo nocturno.</li>
+
+        </ol>
+
+        <h3>Tipos de Clientes</h3>
+
+        <ul>
+
+            <li>Cliente Normal</li>
+
+            <li>Cliente Sospechoso</li>
+
+            <li>Anomalía Detectada</li>
+
+        </ul>
+
+        <a href="https://www.roblox.com" target="_blank">
+            Abrir Roblox
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+// ==========================
+// INICIALIZAR BASE LOCAL
+// ==========================
+
+if(!localStorage.getItem("registros")){
+    localStorage.setItem("registros",JSON.stringify([]));
+}
+
+// ==========================
+// CAMBIAR ROL
+// ==========================
+
+function cambiarRol(){
+
+    let rol =
+    document.getElementById("rol").value;
+
+    document.cookie =
+    "rol="+rol;
+
+    document.getElementById("rolActivo")
+    .innerHTML =
+    "Rol activo: " + rol;
+
+}
+
+// ==========================
+// GUARDAR REGISTRO
+// ==========================
+
+function guardarRegistro(){
+
+    let cliente =
+    document.getElementById("cliente")
+    .value.trim();
+
+    let pedido =
+    document.getElementById("pedido")
+    .value.trim();
+
+    let anomalia =
+    document.getElementById("anomalia")
+    .value;
+
+    // VALIDACIONES
+
+    if(cliente === ""){
+
+        document.getElementById("mensaje")
+        .innerHTML =
+        "⚠ Escribe el nombre del cliente";
+
+        return;
+
+    }
+
+    if(pedido === ""){
+
+        document.getElementById("mensaje")
+        .innerHTML =
+        "⚠ Escribe el pedido";
+
+        return;
+
+    }
+
+    if(cliente.length < 3){
+
+        document.getElementById("mensaje")
+        .innerHTML =
+        "⚠ Nombre demasiado corto";
+
+        return;
+
+    }
+
+    let datos =
+    JSON.parse(
+    localStorage.getItem("registros")
+    );
+
+    datos.push({
+
+        cliente:cliente,
+
+        pedido:pedido,
+
+        anomalia:anomalia,
+
+        fecha:new Date()
+        .toLocaleString()
+
+    });
+
+    localStorage.setItem(
+    "registros",
+    JSON.stringify(datos)
+    );
+
+    document.getElementById("mensaje")
+    .innerHTML =
+    "✅ Registro guardado correctamente";
+
+    document.getElementById("cliente")
+    .value = "";
+
+    document.getElementById("pedido")
+    .value = "";
+
+    mostrarRegistros();
+
+}
+
+// ==========================
+// MOSTRAR TABLA
+// ==========================
+
+function mostrarRegistros(){
+
+    let filtro =
+    document.getElementById("buscar")
+    .value
+    .toLowerCase();
+
+    let datos =
+    JSON.parse(
+    localStorage.getItem("registros")
+    );
+
+    let tabla = "";
+
+    datos.forEach(registro => {
+
+        let textoBusqueda =
+        registro.cliente.toLowerCase() +
+        registro.pedido.toLowerCase();
+
+        if(
+        textoBusqueda.includes(filtro)
+        ){
+
+            tabla += `
+            <tr>
+
+            <td>
+            ${registro.cliente}
+            </td>
+
+            <td>
+            ${registro.pedido}
+            </td>
+
+            <td class="${
+            registro.anomalia==="Sí"
+            ? "anomalia"
+            : ""
+            }">
+
+            ${registro.anomalia}
+
+            </td>
+
+            </tr>
+            `;
+
+        }
+
+    });
+
+    document.getElementById(
+    "tablaRegistros"
+    ).innerHTML = tabla;
+
+}
+
+// ==========================
+// ACTUALIZACIÓN AUTOMÁTICA
+// ==========================
+
+setInterval(
+
+mostrarRegistros,
+
+3000
+
+);
+
+// ==========================
+// DETECTOR DE ANOMALÍAS
+// ==========================
+
+setInterval(()=>{
+
+    let datos =
+    JSON.parse(
+    localStorage.getItem("registros")
+    );
+
+    let contador = 0;
+
+    datos.forEach(x=>{
+
+        if(x.anomalia==="Sí"){
+
+            contador++;
+
+        }
+
+    });
+
+    if(contador >= 3){
+
+        document.title =
+        "🚨 ANOMALÍA DETECTADA";
+
+    }else{
+
+        document.title =
+        "SHAWARMA NIGHT SURVEILLANCE";
+
+    }
+
+},2000);
+
+// ==========================
+// CARGA INICIAL
+// ==========================
+
+mostrarRegistros();
+
+cambiarRol();
+// =====================
+// RELOJ
+// =====================
+
+function actualizarReloj(){
+
+let ahora = new Date();
+
+document.getElementById("reloj")
+.innerHTML =
+ahora.toLocaleTimeString();
+
+}
+
+setInterval(
+actualizarReloj,
+1000
+);
+
+actualizarReloj();
+
+// =====================
+// ESTADÍSTICAS
+// =====================
+
+function actualizarEstadisticas(){
+
+let datos =
+JSON.parse(
+localStorage.getItem("registros")
+);
+
+let total =
+datos.length;
+
+let anomalias = 0;
+
+datos.forEach(x=>{
+
+if(x.anomalia==="Sí"){
+
+anomalias++;
+
+}
+
+});
+
+document.getElementById(
+"totalRegistros"
+).innerHTML = total;
+
+document.getElementById(
+"totalAnomalias"
+).innerHTML = anomalias;
+
+document.getElementById(
+"totalNormales"
+).innerHTML =
+total - anomalias;
+
+}
+
+setInterval(
+actualizarEstadisticas,
+1000
+);
+
+actualizarEstadisticas();
+
+// =====================
+// CÁMARAS FALSAS
+// =====================
+
+const estados = [
+
+"Normal",
+"Cliente sospechoso",
+"Movimiento detectado",
+"Zona segura",
+"Posible anomalía",
+"Sin actividad"
+
+];
+
+function actualizarCamaras(){
+
+document.getElementById("cam1")
+.innerHTML =
+"Zona Cocina: " +
+estados[
+Math.floor(
+Math.random()*estados.length
+)
+];
+
+document.getElementById("cam2")
+.innerHTML =
+"Zona Clientes: " +
+estados[
+Math.floor(
+Math.random()*estados.length
+)
+];
+
+document.getElementById("cam3")
+.innerHTML =
+"Almacén: " +
+estados[
+Math.floor(
+Math.random()*estados.length
+)
+];
+
+}
+
+setInterval(
+actualizarCamaras,
+5000
+);
+
+// =====================
+// ALARMA
+// =====================
+
+function verificarAlarma(){
+
+let datos =
+JSON.parse(
+localStorage.getItem("registros")
+);
+
+let contador = 0;
+
+datos.forEach(x=>{
+
+if(x.anomalia==="Sí"){
+
+contador++;
+
+}
+
+});
+
+if(contador >= 5){
+
+document.getElementById(
+"alarmaVisual"
+).style.display =
+"block";
+
+}else{
+
+document.getElementById(
+"alarmaVisual"
+).style.display =
+"none";
+
+}
+
+}
+
+setInterval(
+verificarAlarma,
+1000
+);
+
+verificarAlarma();
+</script>
+
+</body>
+<!-- PANEL AVANZADO -->
+
+<div class="panel">
+
+    <h2>📹 Cámaras de Vigilancia</h2>
+
+    <div class="camaras">
+
+        <div class="camara">
+            <h3>Cámara 1</h3>
+            <p id="cam1">Zona Cocina: Normal</p>
+        </div>
+
+        <div class="camara">
+            <h3>Cámara 2</h3>
+            <p id="cam2">Zona Clientes: Normal</p>
+        </div>
+
+        <div class="camara">
+            <h3>Cámara 3</h3>
+            <p id="cam3">Almacén: Normal</p>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h2>📊 Estadísticas</h2>
+
+    <ul>
+
+        <li>
+            Total de Registros:
+            <span id="totalRegistros">0</span>
+        </li>
+
+        <li>
+            Anomalías Detectadas:
+            <span id="totalAnomalias">0</span>
+        </li>
+
+        <li>
+            Clientes Normales:
+            <span id="totalNormales">0</span>
+        </li>
+
+    </ul>
+
+</div>
+
+<div class="panel">
+
+    <h2>⏰ Hora del Sistema</h2>
+
+    <h1 id="reloj"></h1>
+
+</div>
+
+<div id="alarmaVisual"
+style="
+display:none;
+background:red;
+padding:20px;
+font-size:25px;
+font-weight:bold;
+text-align:center;
+margin-top:20px;
+animation: parpadeo 1s infinite;
+">
+🚨 ANOMALÍA CRÍTICA DETECTADA 🚨
+</div>
+</html>
